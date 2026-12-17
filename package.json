@@ -1,0 +1,43 @@
+{
+  "name": "sena-mcp",
+  "version": "0.1.0",
+  "description": "Servidor MCP local y de solo lectura que conecta Zajuna (SENA) con asistentes de IA",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "bin": {
+    "sena-mcp": "src/index.ts"
+  },
+  "scripts": {
+    "setup": "bun run scripts/setup.ts",
+    "auth": "bun run scripts/auth.ts",
+    "doctor": "bun run scripts/doctor.ts",
+    "dev": "bun run src/index.ts",
+    "start": "bun run src/index.ts",
+    "inspect:zajuna": "bun run scripts/inspect-zajuna.ts",
+    "docs:tools": "bun run scripts/generate-tool-docs.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@date-fns/tz": "^1.5.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "cheerio": "^1.2.0",
+    "date-fns": "^4.4.0",
+    "pino": "^10.4.0",
+    "playwright": "^1.66.0",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
+  }
+}
