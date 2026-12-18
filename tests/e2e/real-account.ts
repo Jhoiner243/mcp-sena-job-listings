@@ -2,11 +2,13 @@
  * Prueba E2E contra Zajuna real por STDIO, con la sesión ya iniciada del propietario de la cuenta.
  * No forma parte de «bun run test». Imprime recuentos y tamaños, nunca contenido académico.
  *   bun run tests/e2e/real-account.ts
+ *   SENA_E2E_CLI=/ruta/a/dist/cli.js bun run tests/e2e/real-account.ts   (prueba el paquete compilado con Node)
  */
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const transport = new StdioClientTransport({ command: process.execPath, args: ["run", "src/cli.ts"], env: { ...process.env, SENA_LOG_LEVEL: "warn" } as Record<string, string> });
+const cli = process.env.SENA_E2E_CLI;
+const transport = new StdioClientTransport({ command: cli ? "node" : process.execPath, args: cli ? [cli] : ["run", "src/cli.ts"], env: { ...process.env, SENA_LOG_LEVEL: "warn" } as Record<string, string> });
 const client = new Client({ name: "sena-e2e", version: "1.0.0" });
 let failures = 0;
 const check = (ok: boolean, label: string, extra = "") => {

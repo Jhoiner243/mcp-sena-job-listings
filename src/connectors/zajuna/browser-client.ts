@@ -2,6 +2,7 @@ import { CLI } from "../../config/constants.ts";
 import type { AppConfig } from "../../config/env.ts";
 import type { StoredSession } from "../../auth/session-manager.ts";
 import { AppError } from "../../utils/errors.ts";
+import { findBrowser } from "./browser-locator.ts";
 import { readPageConfig } from "./page-config.ts";
 
 /**
@@ -10,10 +11,12 @@ import { readPageConfig } from "./page-config.ts";
  * y conserva las cookies del dominio. CAPTCHA o MFA los resuelve la persona.
  */
 export async function interactiveLogin(config: AppConfig, signal?: AbortSignal): Promise<StoredSession> {
-  const { chromium } = await import("playwright");
+  const { chromium } = await import("playwright-core");
+  const choice = await findBrowser(config);
+  if (!choice) throw new AppError("LOGIN_FAILED", `No se encontró un navegador. Instala Chrome o Edge, o ejecuta «${CLI} setup».`);
   let browser;
   try {
-    browser = await chromium.launch({ headless: false });
+    browser = await chromium.launch({ headless: false, executablePath: choice.executablePath });
   } catch (e) {
     throw new AppError("LOGIN_FAILED", `No se pudo abrir el navegador. Ejecuta «${CLI} setup» para instalarlo.`, String(e));
   }

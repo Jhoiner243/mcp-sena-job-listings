@@ -1,6 +1,6 @@
 {
   "name": "@jhoiner243/sena-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Servidor MCP local y de solo lectura (no oficial) que conecta Zajuna (SENA) con asistentes de IA",
   "keywords": [
     "mcp",
@@ -39,7 +39,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "rm -rf dist && bun build src/cli.ts --target node --external @date-fns/tz --external @modelcontextprotocol/sdk --external date-fns --external pino --external playwright --external unpdf --external zod --outfile dist/cli.js && chmod +x dist/cli.js",
+    "build": "bun run scripts/build.ts",
     "prepack": "bun run build",
     "prepublishOnly": "bun run typecheck && bun run test && bun run build && bun run test:dist",
     "setup": "bun run src/cli.ts setup",
@@ -56,9 +56,10 @@
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/keyring": "^2.1.3",
     "date-fns": "^4.4.0",
     "pino": "^10.4.0",
-    "playwright": "^1.66.0",
+    "playwright-core": "^1.66.0",
     "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },

@@ -1,10 +1,10 @@
 /** Prepara el equipo: navegador, carpeta privada, clave local, y muestra cómo conectar cada cliente. */
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { createCore } from "../app.ts";
 import { CLI, PACKAGE_NAME, SERVER_VERSION } from "../config/constants.ts";
+import { findBrowser } from "../connectors/zajuna/browser-locator.ts";
 import { loadConfig } from "../config/env.ts";
 import { toAppError } from "../utils/errors.ts";
 import { silentLogger } from "../utils/logger.ts";
@@ -14,15 +14,16 @@ try {
   const config = loadConfig();
   ok(process.versions.bun ? `Bun ${process.versions.bun}` : `Node ${process.versions.node}`);
 
-  const { chromium } = await import("playwright");
-  if (!existsSync(chromium.executablePath())) {
-    console.log("Descargando el navegador para iniciar sesión (solo la primera vez)…");
-    const playwrightCli = join(dirname(createRequire(import.meta.url).resolve("playwright/package.json")), "cli.js");
-    // stdout a stderr: nada de esto es del protocolo, pero así la salida de setup queda limpia para copiar.
-    const run = spawnSync(process.execPath, [playwrightCli, "install", "chromium"], { stdio: "inherit" });
+  let browser = await findBrowser(config);
+  if (!browser) {
+    console.log("No se encontró Chrome, Edge ni Brave. Descargando un navegador para iniciar sesión (solo la primera vez, unos 170 MB)…");
+    const playwrightCli = join(dirname(createRequire(import.meta.url).resolve("playwright-core/package.json")), "cli.js");
+    // Sin el «headless shell»: el inicio de sesión siempre usa una ventana visible.
+    const run = spawnSync(process.execPath, [playwrightCli, "install", "--no-shell", "chromium"], { stdio: "inherit" });
     if (run.status !== 0) throw new Error("playwright install");
   }
-  ok("Navegador instalado");
+  browser = await findBrowser(config);
+  ok(`Navegador para iniciar sesión: ${browser?.name ?? "no disponible"}`);
 
   const core = await createCore(config, silentLogger);
   ok(core.vault.backend === "keychain" ? "Clave local protegida en el llavero del sistema" : "Clave local guardada en un archivo privado");

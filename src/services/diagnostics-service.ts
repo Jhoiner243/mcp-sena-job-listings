@@ -1,6 +1,6 @@
 import { CLI } from "../config/constants.ts";
 import type { Core } from "../app.ts";
-import { toAppError } from "../utils/errors.ts";
+import { AppError, toAppError } from "../utils/errors.ts";
 
 export interface Check {
   name: string;
@@ -17,13 +17,12 @@ export async function diagnose(core: Core): Promise<Check[]> {
     core.vault.backend === "keychain" ? "La clave está en el llavero del sistema." : "La clave está en un archivo con permisos restringidos, porque el llavero no está en uso.");
 
   try {
-    const { existsSync } = await import("node:fs");
-    const { chromium } = await import("playwright");
-    const installed = existsSync(chromium.executablePath());
-    add("Navegador", installed ? "ok" : "error", installed ? "El navegador para iniciar sesión está instalado." : `Falta el navegador. Ejecuta «${CLI} setup».`);
+    const { findBrowser } = await import("../connectors/zajuna/browser-locator.ts");
+    const browser = await findBrowser(core.config);
+    add("Navegador", browser ? "ok" : "error", browser ? `Se usará ${browser.name} para iniciar sesión.` : `No hay un navegador compatible. Instala Chrome o Edge, o ejecuta «${CLI} setup».`);
   } catch (e) {
     core.logger.warn({ detail: String(e) }, "diagnóstico: navegador");
-    add("Navegador", "error", `No se pudo comprobar el navegador. Ejecuta «${CLI} setup».`);
+    add("Navegador", "error", e instanceof AppError ? e.message : `No se pudo comprobar el navegador. Ejecuta «${CLI} setup».`);
   }
 
   const auth = await core.auth.status();

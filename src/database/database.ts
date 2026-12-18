@@ -1,6 +1,6 @@
 import { chmodSync } from "node:fs";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import type { AccountBinding } from "../auth/auth-manager.ts";
 import { ensurePrivateDir } from "../auth/credential-vault.ts";
 import { AppError } from "../utils/errors.ts";
@@ -11,7 +11,9 @@ export class Database implements AccountBinding {
   readonly sql: DatabaseSync;
 
   constructor(path: string) {
-    this.sql = new DatabaseSync(path);
+    // Carga diferida: así el CLI alcanza a filtrar el aviso «SQLite is experimental» antes de que Node lo emita.
+    const { DatabaseSync: Sqlite } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
+    this.sql = new Sqlite(path);
     this.sql.exec("PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;");
     this.migrate();
   }

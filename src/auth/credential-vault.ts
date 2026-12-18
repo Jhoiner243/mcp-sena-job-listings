@@ -7,9 +7,34 @@ import type { Logger } from "../utils/logger.ts";
 
 const SERVICE = "sena-mcp";
 
-interface SecretsApi {
+/** Llavero del sistema (macOS Keychain, Credential Manager de Windows, Secret Service en Linux). */
+export interface SecretStore {
+  get(name: string): Promise<string | null>;
+  set(name: string, value: string): Promise<void>;
+}
+
+interface BunSecrets {
   get(o: { service: string; name: string }): Promise<string | null>;
   set(o: { service: string; name: string; value: string }): Promise<void>;
+}
+
+/**
+ * @napi-rs/keyring funciona igual en Node y en Bun y lee las mismas entradas que crea Bun.secrets
+ * (comprobado en macOS), así un perfil se abre con cualquiera de los dos. Bun.secrets queda de respaldo
+ * si el binario nativo no está disponible en la plataforma.
+ */
+export async function systemSecretStore(): Promise<SecretStore | null> {
+  try {
+    const { AsyncEntry } = await import("@napi-rs/keyring");
+    return {
+      get: (name) => new AsyncEntry(SERVICE, name).getPassword(),
+      set: (name, value) => new AsyncEntry(SERVICE, name).setPassword(value),
+    };
+  } catch {
+    const secrets = (globalThis as { Bun?: { secrets?: BunSecrets } }).Bun?.secrets;
+    if (!secrets) return null;
+    return { get: (name) => secrets.get({ service: SERVICE, name }), set: (name, value) => secrets.set({ service: SERVICE, name, value }) };
+  }
 }
 
 const decode = (v: string): Buffer => {
@@ -27,26 +52,29 @@ export interface VaultKey {
  * Guarda SOLO la clave que cifra los datos locales; nunca la contraseña de Zajuna.
  * Si ya existe un archivo de clave se respeta, para no dejar datos ilegibles al cambiar de backend.
  */
-export async function loadVaultKey(config: AppConfig, logger: Logger): Promise<VaultKey> {
+export async function loadVaultKey(config: AppConfig, logger: Logger, store?: SecretStore | null): Promise<VaultKey> {
   ensurePrivateDir(config.profileDir);
   const file = join(config.profileDir, "key");
-  const secrets = (globalThis as { Bun?: { secrets?: SecretsApi } }).Bun?.secrets;
+  const hasData = existsSync(join(config.profileDir, "sena.db"));
 
   if (config.keyStore !== "keychain" && existsSync(file)) return { key: decode(readFileSync(file, "utf8")), backend: "file" };
 
-  if (config.keyStore !== "file" && secrets) {
+  const secrets = config.keyStore === "file" ? null : store === undefined ? await systemSecretStore() : store;
+  if (secrets) {
     // El directorio forma parte del nombre: dos instalaciones no comparten clave.
     const name = `${config.dataDir}#${config.profile}`;
     try {
-      const existing = await secrets.get({ service: SERVICE, name });
+      const existing = await secrets.get(name);
       if (existing) return { key: decode(existing), backend: "keychain" };
+      // Hay datos cifrados pero el llavero no tiene su clave: crear otra los volvería ilegibles.
+      if (hasData) throw new AppError("STORAGE", "Los datos de este perfil existen, pero su clave no está en el llavero del sistema. Elige otro perfil con SENA_PROFILE o borra la carpeta del perfil para empezar de cero.");
       const key = randomBytes(32);
-      await secrets.set({ service: SERVICE, name, value: key.toString("base64") });
+      await secrets.set(name, key.toString("base64"));
       return { key, backend: "keychain" };
     } catch (e) {
-      // Si ya hay datos cifrados, crear otra clave los volvería ilegibles: mejor fallar con claridad.
-      if (config.keyStore === "keychain" || e instanceof AppError || existsSync(join(config.profileDir, "sena.db"))) {
-        throw new AppError("STORAGE", "No se pudo acceder al llavero del sistema. Desbloquéalo e inténtalo de nuevo.", String(e));
+      if (e instanceof AppError) throw e;
+      if (config.keyStore === "keychain" || hasData) {
+        throw new AppError("STORAGE", "No se pudo acceder al llavero del sistema. Desbloquéalo (o permite el acceso si el sistema lo pregunta) e inténtalo de nuevo.", String(e));
       }
       logger.warn({ detail: String(e) }, "Llavero no disponible; la clave se guardará en un archivo con permisos restringidos");
     }
@@ -54,10 +82,9 @@ export async function loadVaultKey(config: AppConfig, logger: Logger): Promise<V
     throw new AppError("CONFIG", "Este entorno no ofrece acceso al llavero del sistema. Usa SENA_KEY_STORE=file.");
   }
 
-  // Con datos ya cifrados y sin su clave a la vista (p. ej. guardada en el llavero de Bun y ahora se abre con Node),
-  // crear otra clave los volvería ilegibles.
-  if (existsSync(join(config.profileDir, "sena.db"))) {
-    throw new AppError("STORAGE", "Este perfil guardó su clave en el llavero del sistema, que este entorno no puede leer. Ábrelo con Bun o elige otro perfil con SENA_PROFILE.");
+  // Con datos ya cifrados y sin su clave a la vista, crear otra clave los volvería ilegibles.
+  if (hasData) {
+    throw new AppError("STORAGE", "No se encontró la clave de este perfil: no está en el llavero ni en un archivo. Elige otro perfil con SENA_PROFILE o borra la carpeta del perfil para empezar de cero.");
   }
   const key = randomBytes(32);
   writeFileSync(file, key.toString("base64"), { mode: 0o600, flag: "wx" });

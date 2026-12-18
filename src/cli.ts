@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import { PACKAGE_NAME, SERVER_VERSION } from "./config/constants.ts";
+import { silenceSqliteExperimentalWarning } from "./utils/warnings.ts";
+
+silenceSqliteExperimentalWarning();
 
 const HELP = `SENA MCP ${SERVER_VERSION}: servidor MCP local y de solo lectura para Zajuna (no oficial).
 

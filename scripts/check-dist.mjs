@@ -1,6 +1,6 @@
 // Comprueba el paquete compilado con Node (no con Bun), que es lo que ejecutará quien lo instale con npx.
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -19,6 +19,14 @@ try {
   check("un comando desconocido falla sin escribir en stdout", bad.status === 1 && bad.stdout === "");
   const doctor = run("doctor");
   check("doctor funciona con Node", /Diagnóstico/.test(doctor.stdout), doctor.stderr);
+  check("sin el aviso experimental de SQLite", !/ExperimentalWarning/.test(doctor.stderr), doctor.stderr.slice(0, 200));
+
+  // Un «navegador» falso que existe: setup debe aceptarlo y no descargar nada.
+  const fakeBrowser = join(dir, "navegador");
+  writeFileSync(fakeBrowser, "");
+  const setup = spawnSync(process.execPath, [cli, "setup"], { env: { ...env, SENA_BROWSER: fakeBrowser }, encoding: "utf8", timeout: 30000 });
+  check("setup usa el navegador indicado sin descargar", setup.status === 0 && setup.stdout.includes(`Navegador para iniciar sesión: ${fakeBrowser}`) && !/Descargando/.test(setup.stdout), setup.stdout + setup.stderr);
+  check("setup imprime la configuración con la versión fija", setup.stdout.includes(`${pkg.name}@${pkg.version}`));
 
   // Handshake MCP real por STDIO: stdout debe contener solo JSON-RPC.
   const send = (child, m) => child.stdin.write(`${JSON.stringify(m)}\n`);

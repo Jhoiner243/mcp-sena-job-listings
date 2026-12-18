@@ -3,16 +3,16 @@
 Empieza siempre por:
 
 ```bash
-npx -y @jhoiner243/sena-mcp@0.1.0 doctor
+npx -y @jhoiner243/sena-mcp@0.1.1 doctor
 ```
 
 Añade `--detalle` para ver información técnica (sin contraseñas ni cookies).
 
 | Mensaje o síntoma | Qué hacer |
 |---|---|
-| **No has iniciado sesión** | Ejecuta `npx -y @jhoiner243/sena-mcp@0.1.0 auth` o pide al asistente iniciar sesión |
+| **No has iniciado sesión** | Ejecuta `npx -y @jhoiner243/sena-mcp@0.1.1 auth` o pide al asistente iniciar sesión |
 | **La sesión de Zajuna expiró** | Es normal tras unos 30 minutos sin uso. Vuelve a entrar; tus datos guardados siguen ahí |
-| **No se pudo abrir el navegador** | Ejecuta `npx -y @jhoiner243/sena-mcp@0.1.0 setup` |
+| **No se pudo abrir el navegador** | Instala Chrome o Edge, o ejecuta `npx -y @jhoiner243/sena-mcp@0.1.1 setup` |
 | **La ventana se cerró antes de completar** | Repite el ingreso y espera a que se cierre sola |
 | **Se agotó el tiempo para iniciar sesión** | Tienes 10 minutos. Auméntalo con `SENA_LOGIN_TIMEOUT_MINUTES` |
 | **El perfil ya pertenece a otra cuenta** | Usa otro `SENA_PROFILE` |

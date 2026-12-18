@@ -5,7 +5,7 @@ import { createLogger } from "../utils/logger.ts";
 
 try {
   const config = loadConfig();
-  const core = await createCore(config, createLogger(config.logLevel));
+  const core = await createCore(config, createLogger(process.env.SENA_LOG_LEVEL ? config.logLevel : "warn"));
   console.log("Se abrirá una ventana de Zajuna. Inicia sesión allí; tu contraseña no pasa por este programa.");
   core.auth.startLogin();
   const status = await core.auth.waitForLogin();

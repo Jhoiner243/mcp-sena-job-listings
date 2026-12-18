@@ -16,7 +16,7 @@ Con la cuenta de la persona propietaria, que inició sesión por sí misma. Coma
 
 ## Aprobadas con simulación
 
-`bun run test`: 124 pruebas contra un Moodle simulado, con la estructura observada y datos inventados. **No demuestran que Zajuna se comporte igual.**
+`bun run test`: 132 pruebas contra un Moodle simulado, con la estructura observada y datos inventados. **No demuestran que Zajuna se comporte igual.**
 
 | Área | Cubre |
 |---|---|
@@ -26,11 +26,23 @@ Con la cuenta de la persona propietaria, que inició sesión por sí misma. Coma
 
 Se introdujeron seis errores a propósito. Las pruebas detectaron cinco; el sexto (ignorar el filtro por curso) reveló una carencia y se añadió una prueba.
 
-## Paquete npm
+## Paquete npm (0.1.1)
 
-`bun run test:dist` prueba el paquete compilado con Node 22: versión, cabecera, comando desconocido sin escribir en stdout, `doctor`, y un apretón de manos MCP real por STDIO con stdout solo JSON-RPC y 28 herramientas. Además se instaló el tarball de `npm pack` en una carpeta vacía: `npm audit --omit=dev` dio 0 vulnerabilidades y el binario arrancó. **No se probó** `npx` desde el registro (aún no está publicado), ni `setup`/`auth` con Node contra Zajuna real.
+- `bun run test:dist`, con Node 22: versión, cabecera, comando desconocido sin escribir en stdout, `doctor` sin el aviso experimental de SQLite, `setup` con un navegador indicado y sin descargas, apretón de manos MCP por STDIO con stdout solo JSON-RPC y 28 herramientas.
+- Tarball de `npm pack` instalado en una carpeta vacía: `npm audit --omit=dev` sin vulnerabilidades y `dist/cli.js` sin rutas locales.
+- **Contra Zajuna real, con Node y el paquete instalado** (18-dic-2026): abrió el perfil cuya clave había creado Bun en el llavero de macOS, detectó Brave, la persona inició sesión en esa ventana y `SENA_E2E_CLI=… bun run tests/e2e/real-account.ts` dio «Todo correcto» con los mismos recuentos que con Bun.
+- El mismo perfil sigue abriéndose con Bun, desde el código fuente y desde `dist/`.
+- **No probado:** `npx` desde el registro con `0.1.1` (sin publicar), y la descarga de Chromium con `--no-shell` en un equipo sin navegador.
 
 ## Errores encontrados con datos reales y corregidos
+
+En 0.1.1:
+
+- Con `npx` (Node), un perfil creado con Bun no abría: la clave estaba en el llavero y Node no podía leerlo. Ahora ambos usan `@napi-rs/keyring`, que lee la misma entrada.
+- `setup` descargaba Chromium aunque hubiera un navegador instalado, y además el «headless shell» (103 MB), que nunca se usa.
+- Cada ejecución mostraba `ExperimentalWarning: SQLite`.
+
+En 0.1.0:
 
 1. La cookie de Moodle no se guardaba, por su ruta `/zajuna/`.
 2. Los cuestionarios calificados aparecían sin nota, porque el libro de calificaciones los enlaza de otra forma.

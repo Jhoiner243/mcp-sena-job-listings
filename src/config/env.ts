@@ -24,6 +24,7 @@ const schema = z.object({
   SENA_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
   SENA_LOGIN_TIMEOUT_MINUTES: z.coerce.number().int().min(1).max(30).default(10),
   SENA_RETENTION_DAYS: z.coerce.number().int().min(1).max(3_650).default(365),
+  SENA_BROWSER: z.string().min(1).default("auto"),
   SENA_KEY_STORE: z.enum(["auto", "keychain", "file"]).default("auto"),
   SENA_LOG_LEVEL: z.enum(["silent", "error", "warn", "info", "debug"]).default("info"),
 });
@@ -39,6 +40,7 @@ export interface AppConfig {
   requestTimeoutMs: number;
   loginTimeoutMs: number;
   retentionDays: number;
+  browser: string;
   keyStore: "auto" | "keychain" | "file";
   logLevel: "silent" | "error" | "warn" | "info" | "debug";
   origin: string;
@@ -67,6 +69,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     requestTimeoutMs: e.SENA_REQUEST_TIMEOUT_MS,
     loginTimeoutMs: e.SENA_LOGIN_TIMEOUT_MINUTES * 60_000,
     retentionDays: e.SENA_RETENTION_DAYS,
+    browser: e.SENA_BROWSER,
     keyStore: e.SENA_KEY_STORE,
     logLevel: e.SENA_LOG_LEVEL,
     origin: ZAJUNA_ORIGIN,
