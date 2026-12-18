@@ -1,58 +1,45 @@
 # Instalación
 
-Probado en macOS. Los pasos de Windows y Linux siguen la documentación de Bun y Playwright, pero **aún no se han probado** con este proyecto.
+Probado en macOS. Los pasos de Windows y Linux siguen la documentación de Node y Playwright, pero **aún no se han probado** con este proyecto.
 
-## 1. Instala Bun
+## 1. Instala Node.js
 
-**macOS y Linux** (Terminal):
+Descarga la versión LTS desde [nodejs.org](https://nodejs.org) (22.13 o superior) e instálala. En una terminal nueva, `node --version` debe mostrar 22.13 o superior. Bun 1.4 o superior también sirve: usa `bunx` donde aquí dice `npx`.
 
-```bash
-curl -fsSL https://bun.sh/install | bash
-```
-
-**Windows** (PowerShell):
-
-```powershell
-powershell -c "irm bun.sh/install.ps1 | iex"
-```
-
-Cierra y vuelve a abrir la terminal. `bun --version` debe mostrar 1.4 o superior.
-
-## 2. Prepara el proyecto
-
-Descarga el proyecto, abre una terminal en su carpeta y ejecuta:
+## 2. Prepara el equipo
 
 ```bash
-bun install
-bun run setup
+npx -y @jhoiner243/sena-mcp@0.1.0 setup
 ```
 
-`setup` instala el navegador para iniciar sesión, crea tu carpeta privada y **muestra el comando exacto para cada asistente**, con las rutas de tu equipo.
+`setup` instala el navegador para iniciar sesión, crea tu carpeta privada y **muestra el comando exacto para cada asistente**.
 
-En Linux, si el navegador no abre, instala sus dependencias con `bunx playwright install-deps chromium`. Si no tienes un llavero compatible, la clave se guarda en un archivo privado.
+La versión va fija a propósito: el programa guarda tu sesión de Zajuna y no debe actualizarse sin que lo decidas.
+
+En Linux, si el navegador no abre, instala sus dependencias con `npx playwright install-deps chromium`. Con Node la clave local se guarda en un archivo privado (permisos 0600); el llavero del sistema solo se usa con Bun.
 
 ## 3. Entra a Zajuna
 
 ```bash
-bun run auth
+npx -y @jhoiner243/sena-mcp@0.1.0 auth
 ```
 
 Se abre una ventana de Zajuna. Inicia sesión como siempre; la ventana se cierra sola al terminar.
 
 ## 4. Conecta tu asistente
 
-Copia las rutas que mostró `setup`.
+Copia lo que mostró `setup`.
 
 **Claude Code**
 
 ```bash
-claude mcp add --scope user sena-zajuna -- "/ruta/a/bun" run "/ruta/a/sena-mcp/src/index.ts"
+claude mcp add --scope user sena-zajuna -- npx -y @jhoiner243/sena-mcp@0.1.0
 ```
 
 **Hermes Agent**
 
 ```bash
-hermes mcp add sena-zajuna --command "/ruta/a/bun" --args run "/ruta/a/sena-mcp/src/index.ts"
+hermes mcp add sena-zajuna --command npx --args -y @jhoiner243/sena-mcp@0.1.0
 hermes mcp test sena-zajuna
 ```
 
@@ -62,14 +49,14 @@ hermes mcp test sena-zajuna
 {
   "mcpServers": {
     "sena-zajuna": {
-      "command": "/ruta/a/bun",
-      "args": ["run", "/ruta/a/sena-mcp/src/index.ts"]
+      "command": "npx",
+      "args": ["-y", "@jhoiner243/sena-mcp@0.1.0"]
     }
   }
 }
 ```
 
-En Windows, escribe las rutas con doble barra: `C:\\Users\\tu-usuario\\...`.
+En Windows, si el cliente no encuentra `npx`, usa `"command": "npx.cmd"`.
 
 ## 5. Pregunta
 
@@ -80,13 +67,13 @@ En Windows, escribe las rutas con doble barra: `C:\\Users\\tu-usuario\\...`.
 Lo más seguro es que cada quien use su propio usuario del sistema. Si comparten uno, cada estudiante necesita su perfil:
 
 ```bash
-SENA_PROFILE=ana bun run auth
+SENA_PROFILE=ana npx -y @jhoiner243/sena-mcp@0.1.0 auth
 ```
 
-En Windows (PowerShell): `$env:SENA_PROFILE="ana"; bun run auth`. En la configuración del cliente añade `"env": { "SENA_PROFILE": "ana" }`.
+En Windows (PowerShell): `$env:SENA_PROFILE="ana"; npx -y @jhoiner243/sena-mcp@0.1.0 auth`. En la configuración del cliente añade `"env": { "SENA_PROFILE": "ana" }`.
 
 Las demás opciones están en [`.env.example`](../.env.example).
 
 ## Desinstalar
 
-Quita el servidor de tu asistente, borra la carpeta del proyecto y elimina `~/.sena-mcp`.
+Quita el servidor de tu asistente y elimina `~/.sena-mcp`. Si usaste el llavero (Bun), borra también la entrada «sena-mcp» de tu gestor de contraseñas.

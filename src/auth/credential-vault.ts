@@ -54,6 +54,11 @@ export async function loadVaultKey(config: AppConfig, logger: Logger): Promise<V
     throw new AppError("CONFIG", "Este entorno no ofrece acceso al llavero del sistema. Usa SENA_KEY_STORE=file.");
   }
 
+  // Con datos ya cifrados y sin su clave a la vista (p. ej. guardada en el llavero de Bun y ahora se abre con Node),
+  // crear otra clave los volvería ilegibles.
+  if (existsSync(join(config.profileDir, "sena.db"))) {
+    throw new AppError("STORAGE", "Este perfil guardó su clave en el llavero del sistema, que este entorno no puede leer. Ábrelo con Bun o elige otro perfil con SENA_PROFILE.");
+  }
   const key = randomBytes(32);
   writeFileSync(file, key.toString("base64"), { mode: 0o600, flag: "wx" });
   return { key, backend: "file" };

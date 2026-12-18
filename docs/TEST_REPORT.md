@@ -16,7 +16,7 @@ Con la cuenta de la persona propietaria, que inició sesión por sí misma. Coma
 
 ## Aprobadas con simulación
 
-`bun run test`: 122 pruebas contra un Moodle simulado, con la estructura observada y datos inventados. **No demuestran que Zajuna se comporte igual.**
+`bun run test`: 124 pruebas contra un Moodle simulado, con la estructura observada y datos inventados. **No demuestran que Zajuna se comporte igual.**
 
 | Área | Cubre |
 |---|---|
@@ -25,6 +25,10 @@ Con la cuenta de la persona propietaria, que inició sesión por sí misma. Coma
 | Seguridad | Direcciones externas, redirecciones, perfiles, cambio de cuenta, cifrado en disco, logs, texto oculto, argumentos manipulados |
 
 Se introdujeron seis errores a propósito. Las pruebas detectaron cinco; el sexto (ignorar el filtro por curso) reveló una carencia y se añadió una prueba.
+
+## Paquete npm
+
+`bun run test:dist` prueba el paquete compilado con Node 22: versión, cabecera, comando desconocido sin escribir en stdout, `doctor`, y un apretón de manos MCP real por STDIO con stdout solo JSON-RPC y 28 herramientas. Además se instaló el tarball de `npm pack` en una carpeta vacía: `npm audit --omit=dev` dio 0 vulnerabilidades y el binario arrancó. **No se probó** `npx` desde el registro (aún no está publicado), ni `setup`/`auth` con Node contra Zajuna real.
 
 ## Errores encontrados con datos reales y corregidos
 

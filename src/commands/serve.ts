@@ -1,10 +1,9 @@
-#!/usr/bin/env bun
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { createCore } from "./app.ts";
-import { loadConfig } from "./config/env.ts";
-import { createServer } from "./server.ts";
-import { toAppError } from "./utils/errors.ts";
-import { createLogger } from "./utils/logger.ts";
+import { createCore } from "../app.ts";
+import { loadConfig } from "../config/env.ts";
+import { createServer } from "../server.ts";
+import { toAppError } from "../utils/errors.ts";
+import { createLogger } from "../utils/logger.ts";
 
 // stdout es exclusivo del protocolo MCP: cualquier console.log de una dependencia se desvía a stderr.
 console.log = console.info = console.debug = console.error;

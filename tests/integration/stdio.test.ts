@@ -7,7 +7,7 @@ beforeEach(() => { tmp = tempDir(); });
 afterEach(() => tmp.remove());
 
 it("STDIO con Bun: stdout solo lleva JSON-RPC, los logs van a stderr y termina al cerrar stdin", async () => {
-  const child = spawn("bun", ["run", "src/index.ts"], { env: { ...process.env, SENA_DATA_DIR: tmp.dir, SENA_KEY_STORE: "file", SENA_LOG_LEVEL: "debug" } });
+  const child = spawn("bun", ["run", "src/cli.ts"], { env: { ...process.env, SENA_DATA_DIR: tmp.dir, SENA_KEY_STORE: "file", SENA_LOG_LEVEL: "debug" } });
   let out = "";
   let err = "";
   child.stdout.on("data", (d) => (out += d));

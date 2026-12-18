@@ -1,3 +1,4 @@
+import { CLI } from "../../config/constants.ts";
 import type { AppConfig } from "../../config/env.ts";
 import type { StoredSession } from "../../auth/session-manager.ts";
 import { AppError } from "../../utils/errors.ts";
@@ -14,7 +15,7 @@ export async function interactiveLogin(config: AppConfig, signal?: AbortSignal):
   try {
     browser = await chromium.launch({ headless: false });
   } catch (e) {
-    throw new AppError("LOGIN_FAILED", "No se pudo abrir el navegador. Ejecuta «bun run setup» para instalarlo.", String(e));
+    throw new AppError("LOGIN_FAILED", `No se pudo abrir el navegador. Ejecuta «${CLI} setup» para instalarlo.`, String(e));
   }
   const close = () => void browser.close().catch(() => {});
   signal?.addEventListener("abort", close, { once: true });

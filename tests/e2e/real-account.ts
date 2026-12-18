@@ -6,7 +6,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const transport = new StdioClientTransport({ command: process.execPath, args: ["run", "src/index.ts"], env: { ...process.env, SENA_LOG_LEVEL: "warn" } as Record<string, string> });
+const transport = new StdioClientTransport({ command: process.execPath, args: ["run", "src/cli.ts"], env: { ...process.env, SENA_LOG_LEVEL: "warn" } as Record<string, string> });
 const client = new Client({ name: "sena-e2e", version: "1.0.0" });
 let failures = 0;
 const check = (ok: boolean, label: string, extra = "") => {
@@ -28,7 +28,7 @@ const call = async (name: string, args: Any = {}): Promise<Any> => {
 
 const status = await call("zajuna_auth_status");
 if (status.state !== "active") {
-  console.error(`Se necesita una sesión activa (estado: ${status.state}). Ejecuta «bun run auth».`);
+  console.error(`Se necesita una sesión activa (estado: ${status.state}). Ejecuta «sena-mcp auth».`);
   process.exit(1);
 }
 await call("zajuna_refresh_session");

@@ -1,5 +1,8 @@
 export const SERVER_NAME = "sena-zajuna";
 export const SERVER_VERSION = "0.1.0";
+export const PACKAGE_NAME = "@jhoiner243/sena-mcp";
+/** Cómo se invoca el programa en los mensajes al estudiante (funciona sin instalar nada globalmente). */
+export const CLI = `npx -y ${PACKAGE_NAME}@${SERVER_VERSION}`;
 
 export const ZAJUNA_ORIGIN = "https://zajuna.sena.edu.co";
 /** Ruta base de Moodle dentro del portal (verificada con tool_mobile_get_public_config). */

@@ -1,3 +1,4 @@
+import { CLI } from "../config/constants.ts";
 export type ErrorCode =
   | "CONFIG"
   | "NOT_AUTHENTICATED"
@@ -27,16 +28,16 @@ export class AppError extends Error {
 }
 
 export const notAuthenticated = () =>
-  new AppError("NOT_AUTHENTICATED", "No has iniciado sesión en Zajuna. Usa zajuna_login o ejecuta «bun run auth».");
+  new AppError("NOT_AUTHENTICATED", `No has iniciado sesión en Zajuna. Usa zajuna_login o ejecuta «${CLI} auth».`);
 
 export const sessionExpired = (detail?: string) =>
-  new AppError("SESSION_EXPIRED", "La sesión de Zajuna expiró. Vuelve a iniciar sesión con zajuna_login o «bun run auth».", detail);
+  new AppError("SESSION_EXPIRED", `La sesión de Zajuna expiró. Vuelve a iniciar sesión con zajuna_login o «${CLI} auth».`, detail);
 
 export class ParserDriftError extends AppError {
   constructor(page: string, missing: string) {
     super(
       "PARSER_DRIFT",
-      "Zajuna mostró una página con una estructura que el conector no reconoce. No se puede confirmar la información; ejecuta «bun run doctor».",
+      `Zajuna mostró una página con una estructura que el conector no reconoce. No se puede confirmar la información; ejecuta «${CLI} doctor».`,
       `página=${page}; falta=${missing}`,
     );
     this.name = "ParserDriftError";

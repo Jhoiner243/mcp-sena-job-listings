@@ -1,30 +1,61 @@
 {
-  "name": "sena-mcp",
+  "name": "@jhoiner243/sena-mcp",
   "version": "0.1.0",
-  "description": "Servidor MCP local y de solo lectura que conecta Zajuna (SENA) con asistentes de IA",
-  "type": "module",
-  "private": true,
-  "engines": {
-    "bun": ">=1.4.0"
+  "description": "Servidor MCP local y de solo lectura (no oficial) que conecta Zajuna (SENA) con asistentes de IA",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "sena",
+    "zajuna",
+    "moodle",
+    "claude",
+    "hermes",
+    "education"
+  ],
+  "homepage": "https://github.com/Jhoiner243/mcp-sena-job-listings#readme",
+  "bugs": {
+    "url": "https://github.com/Jhoiner243/mcp-sena-job-listings/issues"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jhoiner243/mcp-sena-job-listings.git"
+  },
+  "license": "MIT",
+  "author": "Jhoiner243",
+  "type": "module",
   "bin": {
-    "sena-mcp": "src/index.ts"
+    "sena-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
-    "setup": "bun run scripts/setup.ts",
-    "auth": "bun run scripts/auth.ts",
-    "doctor": "bun run scripts/doctor.ts",
-    "dev": "bun run src/index.ts",
-    "start": "bun run src/index.ts",
+    "build": "rm -rf dist && bun build src/cli.ts --target node --external @date-fns/tz --external @modelcontextprotocol/sdk --external date-fns --external pino --external playwright --external unpdf --external zod --outfile dist/cli.js && chmod +x dist/cli.js",
+    "prepack": "bun run build",
+    "prepublishOnly": "bun run typecheck && bun run test && bun run build && bun run test:dist",
+    "setup": "bun run src/cli.ts setup",
+    "auth": "bun run src/cli.ts auth",
+    "doctor": "bun run src/cli.ts doctor",
+    "dev": "bun run src/cli.ts",
+    "start": "node dist/cli.js",
     "inspect:zajuna": "bun run scripts/inspect-zajuna.ts",
     "docs:tools": "bun run scripts/generate-tool-docs.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:dist": "node scripts/check-dist.mjs"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "cheerio": "^1.2.0",
     "date-fns": "^4.4.0",
     "pino": "^10.4.0",
     "playwright": "^1.66.0",
@@ -34,6 +65,7 @@
   "devDependencies": {
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
+    "cheerio": "^1.2.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },

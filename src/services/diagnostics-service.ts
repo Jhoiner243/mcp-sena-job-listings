@@ -1,3 +1,4 @@
+import { CLI } from "../config/constants.ts";
 import type { Core } from "../app.ts";
 import { toAppError } from "../utils/errors.ts";
 
@@ -7,7 +8,7 @@ export interface Check {
   message: string;
 }
 
-/** Comprobaciones en lenguaje sencillo; las comparten la herramienta MCP y «bun run doctor». */
+/** Comprobaciones en lenguaje sencillo; las comparten la herramienta MCP y «CLI doctor». */
 export async function diagnose(core: Core): Promise<Check[]> {
   const checks: Check[] = [];
   const add = (name: string, status: Check["status"], message: string) => void checks.push({ name, status, message });
@@ -19,10 +20,10 @@ export async function diagnose(core: Core): Promise<Check[]> {
     const { existsSync } = await import("node:fs");
     const { chromium } = await import("playwright");
     const installed = existsSync(chromium.executablePath());
-    add("Navegador", installed ? "ok" : "error", installed ? "El navegador para iniciar sesión está instalado." : "Falta el navegador. Ejecuta «bun run setup».");
+    add("Navegador", installed ? "ok" : "error", installed ? "El navegador para iniciar sesión está instalado." : `Falta el navegador. Ejecuta «${CLI} setup».`);
   } catch (e) {
     core.logger.warn({ detail: String(e) }, "diagnóstico: navegador");
-    add("Navegador", "error", "No se pudo comprobar el navegador. Ejecuta «bun run setup».");
+    add("Navegador", "error", `No se pudo comprobar el navegador. Ejecuta «${CLI} setup».`);
   }
 
   const auth = await core.auth.status();

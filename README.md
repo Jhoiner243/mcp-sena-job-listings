@@ -13,14 +13,15 @@ Funciona en tu equipo, **solo lee** (no entrega trabajos, no responde evaluacion
 
 ## Instalación rápida
 
-Necesitas [Bun](https://bun.sh) 1.4 o superior.
+Necesitas [Node.js](https://nodejs.org) 22.13 o superior (también funciona con [Bun](https://bun.sh) 1.4 o superior). No hay que descargar el proyecto:
 
 ```bash
-bun install
-bun run setup    # instala el navegador, prepara la carpeta privada y muestra cómo conectar tu asistente
-bun run auth     # abre Zajuna para que inicies sesión
-bun run doctor   # comprueba que todo funciona
+npx -y @jhoiner243/sena-mcp@0.1.0 setup    # instala el navegador, prepara la carpeta privada y muestra cómo conectar tu asistente
+npx -y @jhoiner243/sena-mcp@0.1.0 auth     # abre Zajuna para que inicies sesión
+npx -y @jhoiner243/sena-mcp@0.1.0 doctor   # comprueba que todo funciona
 ```
+
+Se fija la versión a propósito: este programa guarda tu sesión de Zajuna, así que no se actualiza solo. Para actualizar, cambia el número de versión después de leer las novedades.
 
 Guía paso a paso para macOS, Windows y Linux: [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
@@ -47,13 +48,20 @@ Las tareas de fases que Zajuna todavía no te muestra se cuentan aparte, no como
 
 ## Desarrollo
 
+Requiere [Bun](https://bun.sh) 1.4 o superior para compilar y probar.
+
 ```bash
+bun install
 bun run dev          # servidor MCP por STDIO
 bun run typecheck
 bun run test         # pruebas con un Moodle simulado
+bun run build        # genera dist/cli.js (lo que se publica en npm)
+bun run test:dist    # prueba dist/ con Node: versión, STDIO limpio y 28 herramientas
 bun run tests/e2e/real-account.ts   # prueba con tu propia cuenta (requiere sesión activa)
 bun run docs:tools   # regenera docs/MCP_TOOLS.md
 ```
+
+Licencia [MIT](LICENSE).
 
 ## Documentación
 

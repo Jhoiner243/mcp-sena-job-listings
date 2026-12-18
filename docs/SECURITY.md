@@ -63,6 +63,14 @@ Orientación técnica basada en la [Ley 1581 de 2012](https://www.funcionpublica
 
 Deben revisarse además las normas reglamentarias, en particular el Decreto 1377 de 2013, compilado en el Decreto 1074 de 2015 (no se consultó su texto para este documento). **Antes de distribuirlo o centralizarlo, pide una revisión jurídica.**
 
+## Cadena de suministro (paquete npm)
+
+- Este programa guarda una sesión de Zajuna, así que una versión maliciosa o comprometida sería grave. Por eso las instrucciones fijan la versión (`@0.1.0`) y no usan `latest`.
+- El paquete publica solo `dist/`, la documentación y la licencia. `cheerio` va incluido en `dist/` con `css-what` ya corregido, porque los `overrides` de `package.json` no se aplican a quien instala el paquete. El resto de dependencias se instalan desde npm.
+- `prepublishOnly` ejecuta tipos, pruebas, compilación y `test:dist` (versión, STDIO limpio y 28 herramientas con Node) antes de publicar.
+- Con Node la clave local se guarda en un archivo `0600`; el llavero del sistema solo se usa con Bun. Si un perfil ya guardó su clave en el llavero, Node se niega a abrirlo en vez de crear otra clave que dejaría los datos ilegibles.
+- Recomendado al publicar: activar 2FA en la cuenta de npm y, si se publica desde CI, usar `--provenance`.
+
 ## Escritura futura
 
 Entregar trabajos, responder evaluaciones o participar en foros está fuera de alcance. Incorporarlo exigiría autorización del SENA, confirmación humana por acción y una nueva evaluación de riesgos.

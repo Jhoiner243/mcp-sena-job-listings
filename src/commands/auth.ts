@@ -1,7 +1,7 @@
-import { createCore } from "../src/app.ts";
-import { loadConfig } from "../src/config/env.ts";
-import { toAppError } from "../src/utils/errors.ts";
-import { createLogger } from "../src/utils/logger.ts";
+import { createCore } from "../app.ts";
+import { loadConfig } from "../config/env.ts";
+import { toAppError } from "../utils/errors.ts";
+import { createLogger } from "../utils/logger.ts";
 
 try {
   const config = loadConfig();
