@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadVaultKey, type SecretStore } from "../../src/auth/credential-vault.ts";
+import { loadVaultKey, type SecretStore, withTimeout } from "../../src/auth/credential-vault.ts";
 import { loadConfig } from "../../src/config/env.ts";
 import { silentLogger } from "../../src/utils/logger.ts";
 
@@ -46,6 +46,12 @@ describe("clave local", () => {
     const c = setup();
     expect((await loadVaultKey(c, silentLogger, failingStore)).backend).toBe("file");
     expect((await loadVaultKey(c, silentLogger, null)).backend).toBe("file");
+  });
+
+  it("si el sistema espera un permiso, falla con un mensaje claro en vez de colgarse", async () => {
+    const c = setup(); await loadVaultKey(c, silentLogger, memoryStore()); withData(c);
+    const waiting: SecretStore = { get: () => withTimeout(new Promise<string>(() => {}), 20), set: async () => {} };
+    await expect(loadVaultKey(c, silentLogger, waiting)).rejects.toMatchObject({ code: "STORAGE", message: expect.stringContaining("Permitir siempre") });
   });
 
   it("SENA_KEY_STORE=keychain exige el llavero", async () => {

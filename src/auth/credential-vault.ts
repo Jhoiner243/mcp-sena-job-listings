@@ -6,6 +6,16 @@ import { AppError } from "../utils/errors.ts";
 import type { Logger } from "../utils/logger.ts";
 
 const SERVICE = "sena-mcp";
+const KEYCHAIN_TIMEOUT_MS = 45_000;
+
+export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("keychain timeout")), ms);
+    timer.unref?.();
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+}
 
 /** Llavero del sistema (macOS Keychain, Credential Manager de Windows, Secret Service en Linux). */
 export interface SecretStore {
@@ -27,7 +37,9 @@ export async function systemSecretStore(): Promise<SecretStore | null> {
   try {
     const { AsyncEntry } = await import("@napi-rs/keyring");
     return {
-      get: (name) => new AsyncEntry(SERVICE, name).getPassword(),
+      // Si macOS está pidiendo permiso, la lectura espera al usuario: se corta con un mensaje claro en vez de colgarse.
+      // (Su AbortSignal no interrumpe esa espera del sistema; por eso un temporizador propio.)
+      get: (name) => withTimeout(new AsyncEntry(SERVICE, name).getPassword(), KEYCHAIN_TIMEOUT_MS),
       set: (name, value) => new AsyncEntry(SERVICE, name).setPassword(value),
     };
   } catch {
@@ -74,7 +86,14 @@ export async function loadVaultKey(config: AppConfig, logger: Logger, store?: Se
     } catch (e) {
       if (e instanceof AppError) throw e;
       if (config.keyStore === "keychain" || hasData) {
-        throw new AppError("STORAGE", "No se pudo acceder al llavero del sistema. Desbloquéalo (o permite el acceso si el sistema lo pregunta) e inténtalo de nuevo.", String(e));
+        const waited = /abort|timeout/i.test(String(e));
+        throw new AppError(
+          "STORAGE",
+          waited
+            ? "El sistema está pidiendo permiso para leer la clave de SENA MCP en el llavero. Busca ese aviso, pulsa «Permitir siempre» e inténtalo de nuevo."
+            : "No se pudo acceder al llavero del sistema. Desbloquéalo (o permite el acceso si el sistema lo pregunta) e inténtalo de nuevo.",
+          String(e),
+        );
       }
       logger.warn({ detail: String(e) }, "Llavero no disponible; la clave se guardará en un archivo con permisos restringidos");
     }

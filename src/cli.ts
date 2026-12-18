@@ -12,6 +12,10 @@ Uso: ${PACKAGE_NAME.split("/")[1]} [comando]
   setup          instala el navegador, prepara la carpeta privada y muestra cómo conectar tu asistente
   auth           abre Zajuna para que inicies sesión
   doctor         comprueba que todo funciona (--detalle para más información)
+  install        configura SENA MCP en tus asistentes (Claude Desktop, Claude Code, Cursor,
+                 ChatGPT/Codex, VS Code, Gemini CLI, Hermes). Opciones: --list, --client a,b,
+                 --all, --dry-run, --yes
+  uninstall      lo quita de los asistentes elegidos (mismas opciones)
   --version      muestra la versión
   --help         muestra esta ayuda
 
@@ -22,6 +26,8 @@ const commands: Record<string, () => Promise<unknown>> = {
   setup: () => import("./commands/setup.ts"),
   auth: () => import("./commands/auth.ts"),
   doctor: () => import("./commands/doctor.ts"),
+  install: async () => (await import("./commands/install.ts")).default(process.argv.slice(2)),
+  uninstall: async () => (await import("./commands/install.ts")).default(process.argv.slice(2)),
 };
 
 const arg = process.argv[2];

@@ -65,7 +65,7 @@ Deben revisarse además las normas reglamentarias, en particular el Decreto 1377
 
 ## Cadena de suministro (paquete npm)
 
-- Este programa guarda una sesión de Zajuna, así que una versión maliciosa o comprometida sería grave. Por eso las instrucciones fijan la versión (`@0.1.1`) y no usan `latest`.
+- Este programa guarda una sesión de Zajuna, así que una versión maliciosa o comprometida sería grave. Por eso las instrucciones fijan la versión (`@0.1.2`) y no usan `latest`.
 - El paquete publica solo `dist/`, la documentación y la licencia. `cheerio` va incluido en `dist/` con `css-what` ya corregido, porque los `overrides` de `package.json` no se aplican a quien instala el paquete. El resto de dependencias se instalan desde npm.
 - `prepublishOnly` ejecuta tipos, pruebas, compilación y `test:dist` (versión, STDIO limpio y 28 herramientas con Node) antes de publicar.
 - La clave local va en el llavero del sistema con `@napi-rs/keyring`, igual en Node y en Bun (lee las entradas que creó `Bun.secrets`). En macOS, la primera vez que otro programa (p. ej. Node tras usar Bun) la lee, el sistema pide permiso. Si no hay llavero, se usa un archivo `0600`. Si un perfil tiene datos cifrados y su clave no aparece, el programa se detiene en vez de crear otra clave que los dejaría ilegibles.

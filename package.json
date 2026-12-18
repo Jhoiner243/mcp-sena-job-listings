@@ -1,6 +1,6 @@
 {
   "name": "@jhoiner243/sena-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Servidor MCP local y de solo lectura (no oficial) que conecta Zajuna (SENA) con asistentes de IA",
   "keywords": [
     "mcp",

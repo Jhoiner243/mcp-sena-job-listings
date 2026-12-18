@@ -16,7 +16,7 @@ Con la cuenta de la persona propietaria, que inició sesión por sí misma. Coma
 
 ## Aprobadas con simulación
 
-`bun run test`: 132 pruebas contra un Moodle simulado, con la estructura observada y datos inventados. **No demuestran que Zajuna se comporte igual.**
+`bun run test`: 154 pruebas contra un Moodle simulado, con la estructura observada y datos inventados. **No demuestran que Zajuna se comporte igual.**
 
 | Área | Cubre |
 |---|---|
@@ -25,6 +25,14 @@ Con la cuenta de la persona propietaria, que inició sesión por sí misma. Coma
 | Seguridad | Direcciones externas, redirecciones, perfiles, cambio de cuenta, cifrado en disco, logs, texto oculto, argumentos manipulados |
 
 Se introdujeron seis errores a propósito. Las pruebas detectaron cinco; el sexto (ignorar el filtro por curso) reveló una carencia y se añadió una prueba.
+
+## Instalador en asistentes (0.1.2)
+
+- 21 pruebas automáticas con una carpeta personal falsa: JSON (conserva el resto, copia de seguridad, idempotente, entradas antiguas solo con permiso, no reescribe JSON con comentarios), `config.toml` de ChatGPT/Codex (reemplaza sin duplicar, escapa rutas de Windows, desinstala solo su tabla), Claude Code, Hermes y VS Code por su línea de comandos, y rutas de lanzamiento.
+- **En este equipo, sobre copias** de los archivos reales de Claude Desktop y Codex: instaló, retiró la entrada antigua `sena` (rota, apuntaba a `src/index.ts`), conservó las demás claves, no cambió nada la segunda vez y, al desinstalar, `config.toml` quedó idéntico al original. `--list` y `--dry-run` sobre los archivos reales no escribieron nada.
+- **Arranque como app de escritorio** (entorno vacío, solo `HOME` y el `PATH` que escribe el instalador): con `bun x --bun …@0.1.1` respondió con 28 herramientas en menos de 1 s, también sin Node en el PATH. Con `npx` a secas y el PATH mínimo, `npx` no se encuentra: por eso se escriben rutas completas.
+- **Hallazgo:** con Node, leer una clave que creó Bun hace que macOS pida permiso en cada arranque, y el servidor se queda esperando. Ahora el instalador prefiere Bun si está instalado y la lectura del llavero se corta a los 45 s con un mensaje claro (se comprobó que un temporizador propio corta la espera; el `AbortSignal` de la librería no lo hace).
+- **No probado:** la configuración dentro de cada app real (Claude Desktop, Cursor, ChatGPT, Gemini, VS Code) cargando el servidor, Windows y Linux.
 
 ## Paquete npm (0.1.1)
 

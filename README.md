@@ -16,12 +16,14 @@ Funciona en tu equipo, **solo lee** (no entrega trabajos, no responde evaluacion
 Necesitas [Node.js](https://nodejs.org) 22.13 o superior (también funciona con [Bun](https://bun.sh) 1.4 o superior). No hay que descargar el proyecto:
 
 ```bash
-npx -y @jhoiner243/sena-mcp@0.1.1 setup    # prepara la carpeta privada, busca tu navegador y muestra cómo conectar tu asistente
-npx -y @jhoiner243/sena-mcp@0.1.1 auth     # abre Zajuna para que inicies sesión
-npx -y @jhoiner243/sena-mcp@0.1.1 doctor   # comprueba que todo funciona
+npx -y @jhoiner243/sena-mcp@0.1.2 setup    # prepara todo y te pregunta en qué asistentes instalarlo
+npx -y @jhoiner243/sena-mcp@0.1.2 auth     # abre Zajuna para que inicies sesión
+npx -y @jhoiner243/sena-mcp@0.1.2 doctor   # comprueba que todo funciona
 ```
 
 Se fija la versión a propósito: este programa guarda tu sesión de Zajuna, así que no se actualiza solo. Para actualizar, cambia el número de versión después de leer las novedades.
+
+`setup` te deja elegir dónde instalarlo: **Claude Desktop, Claude Code, Cursor, ChatGPT (app de escritorio) y Codex, VS Code, Gemini CLI o Hermes**. También puedes hacerlo después con `npx -y @jhoiner243/sena-mcp@0.1.2 install`. Hace copia de seguridad de cada archivo antes de tocarlo y no modifica nada más.
 
 Guía paso a paso para macOS, Windows y Linux: [docs/INSTALLATION.md](docs/INSTALLATION.md).
 

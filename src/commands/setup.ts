@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { createCore } from "../app.ts";
-import { CLI, PACKAGE_NAME, SERVER_VERSION } from "../config/constants.ts";
+import { CLI } from "../config/constants.ts";
 import { findBrowser } from "../connectors/zajuna/browser-locator.ts";
 import { loadConfig } from "../config/env.ts";
 import { toAppError } from "../utils/errors.ts";
@@ -30,21 +30,14 @@ try {
   core.db.close();
   ok(`Carpeta privada: ${config.profileDir}`);
 
-  const pkg = `${PACKAGE_NAME}@${SERVER_VERSION}`;
-  console.log(`
-Siguiente paso: ${CLI} auth   (abre Zajuna para que inicies sesión)
-
-Después conecta tu asistente:
-
-  Claude Code
-    claude mcp add --scope user sena-zajuna -- npx -y ${pkg}
-
-  Hermes Agent
-    hermes mcp add sena-zajuna --command npx --args -y ${pkg}
-
-  Claude Desktop y otros clientes (archivo de configuración JSON)
-${JSON.stringify({ mcpServers: { "sena-zajuna": { command: "npx", args: ["-y", pkg] } } }, null, 2).replace(/^/gm, "    ")}
-`);
+  // En una terminal se ofrece configurar los asistentes en el momento; si no, se indica el comando.
+  if (process.stdin.isTTY) {
+    const { runInstall } = await import("./install.ts");
+    await runInstall({ mode: "install", all: false, dryRun: false, yes: false, list: false });
+  } else {
+    console.log(`\nPara conectar tu asistente: ${CLI} install --list  y luego  ${CLI} install --client <id>`);
+  }
+  console.log(`\nSiguiente paso: ${CLI} auth   (abre Zajuna para que inicies sesión)`);
 } catch (e) {
   const err = toAppError(e);
   console.error(`✗ ${err.code === "INTERNAL" ? "No se pudo completar la instalación. Revisa tu conexión a internet e inténtalo de nuevo." : err.message}`);
